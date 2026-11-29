@@ -105,7 +105,8 @@ def _ecc_decode_compressed_point(curve, compressed_point):
     :param bytes compressed_point: Encoded compressed elliptic curve point
     :returns: X and Y coordinates from compressed point
     :rtype: tuple of longs
-    :raises NotSupportedError: for non-prime curves, unsupported prime curves, and points at infinity
+    :raises NotSupportedError: for non-prime curves, unsupported prime curves, points at infinity,
+        and points that are not in compressed form
     """
     if not compressed_point:
         raise NotSupportedError("Points at infinity are not allowed")
@@ -119,7 +120,13 @@ def _ecc_decode_compressed_point(curve, compressed_point):
         raw_y = six.b(chr(raw_y))
     elif isinstance(raw_y, six.string_types):
         raw_y = six.b(raw_y)
-    y_order = y_order_map[raw_y]
+    try:
+        y_order = y_order_map[raw_y]
+    except KeyError:
+        raise NotSupportedError(
+            "Only compressed elliptic curve points are supported: "
+            "uncompressed points (or any other point encoding) are not supported"
+        )
     # If curve in prime field.
     if curve.name.startswith("secp"):
         try:
