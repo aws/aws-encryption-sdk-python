@@ -161,6 +161,15 @@ class TestUtils(object):
             )
         excinfo.match("Frame size too large: *")
 
+    def test_validate_frame_length_above_signed_32_bit_limit(self):
+        """Frame size is an unsigned 32-bit integer, so values above 2 ** 31 - 1 are valid."""
+        aws_encryption_sdk.internal.utils.validate_frame_length(
+            frame_length=2**31, algorithm=self.mock_algorithm
+        )
+        aws_encryption_sdk.internal.utils.validate_frame_length(
+            frame_length=2**32 - 128, algorithm=self.mock_algorithm
+        )
+
     def test_message_id(self):
         """Validate that the message_id function behaves as expected."""
         test = aws_encryption_sdk.internal.utils.message_id(25)
