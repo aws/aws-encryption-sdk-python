@@ -43,7 +43,7 @@ setup(
     license="Apache License 2.0",
     install_requires=get_requirements(),
     extras_require={
-        "MPL": ["aws-cryptographic-material-providers>=1.7.4,<=1.11.1"],
+        "MPL": ["aws-cryptographic-material-providers>=1.7.4,<=1.11.3"],
     },
     classifiers=[
         "Development Status :: 5 - Production/Stable",
@@ -52,8 +52,6 @@ setup(
         "License :: OSI Approved :: Apache Software License",
         "Programming Language :: Python",
         "Programming Language :: Python :: 3",
-        "Programming Language :: Python :: 3.8",
-        "Programming Language :: Python :: 3.9",
         "Programming Language :: Python :: 3.10",
         "Programming Language :: Python :: 3.11",
         "Programming Language :: Python :: 3.12",

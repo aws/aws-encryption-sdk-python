@@ -39,7 +39,7 @@ performance_tests directory.
 Required Prerequisites
 **********************
 
-* Python 3.8+
+* Python 3.10+
 * aws-encryption-sdk
 * boto3 >= 1.10.0
 * click
@@ -49,7 +49,7 @@ Required Prerequisites
 Recommended Prerequisites
 =========================
 
-* aws-cryptographic-material-providers: == 1.11.1
+* aws-cryptographic-material-providers: == 1.11.2
   * Requires Python 3.11+.
 
 *****

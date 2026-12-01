@@ -2,6 +2,53 @@
 Changelog
 *********
 
+4.0.7 -- 2026-08-31
+===================
+
+Fixes
+-----------
+* fix: validate encryption context entry lengths (#813)
+  `#813 <https://github.com/aws/aws-encryption-sdk-python/pull/813>`_
+
+  Thanks to kiwigitops for the contribution.
+* fix: preserve root-cause errors in KMSMasterKey exception chaining (#815)
+  `#815 <https://github.com/aws/aws-encryption-sdk-python/pull/815>`_
+
+  Thanks to `@arpitjain099 <https://github.com/arpitjain099>`_ for the contribution.
+
+Maintenance
+-----------
+* deps: Extend supported `MPL`_ versions to include v1.11.3
+  `#816 <https://github.com/aws/aws-encryption-sdk-python/pull/816>`_
+
+4.0.6 -- 2026-05-07
+===================
+
+Fixes
+-----------
+* fix: Replace isinstance metaclass check with issubclass in generate_ecc_signing_key (#802)
+  `#802 <https://github.com/aws/aws-encryption-sdk-python/pull/802>`_
+* fix: use issubclass instead of isinstance in _set_signature_type (#800)
+  `#800 <https://github.com/aws/aws-encryption-sdk-python/pull/800>`_
+
+4.0.5 -- 2026-04-20
+===================
+
+Fixes
+-----------
+* fix: validate encryption materials from cmm are compatible with key commitment policy
+  `#795 <https://github.com/aws/aws-encryption-sdk-python/pull/795>`_
+
+4.0.4 -- 2025-09-03
+===================
+
+Maintenance
+-----------
+* deps: Extend supported `MPL`_ versions to include v1.11.2
+  `#788 <https://github.com/aws/aws-encryption-sdk-python/pull/788>`_
+
+  MPL v1.11.2 fixes de-serializing Error_OpaqueWithText
+
 4.0.3 -- 2025-09-03
 ===================
 

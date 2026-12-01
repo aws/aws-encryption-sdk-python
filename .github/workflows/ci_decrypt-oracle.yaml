@@ -3,9 +3,12 @@ name: Continuous Integration tests for the decrypt oracle
 on:
   workflow_call:
 
+permissions:
+  contents: read
+
 jobs:
   tests:
-    runs-on: ubuntu-latest
+    runs-on: &codebuild-linux codebuild-CryptoToolsCI-linux-aws-encryption-sdk-python-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v4
@@ -22,7 +25,7 @@ jobs:
           cd decrypt_oracle
           tox -- -vv
   static-analysis:
-    runs-on: ubuntu-latest
+    runs-on: *codebuild-linux
     strategy:
       fail-fast: false
       matrix:

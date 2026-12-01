@@ -2,6 +2,13 @@ name: Continuous Integration tests
 
 on:
   workflow_call:
+    inputs:
+      platforms:
+        type: string
+        default: >-
+          [{"os": "ubuntu-latest", "runner": "codebuild-CryptoToolsCI-linux-aws-encryption-sdk-python-${{ github.run_id }}-${{ github.run_attempt }}"},
+           {"os": "windows-latest", "runner": "windows-latest"},
+           {"os": "macos-latest", "runner": "macos-latest"}]
 
 env:
   AWS_ENCRYPTION_SDK_PYTHON_INTEGRATION_TEST_AWS_KMS_KEY_ID: |
@@ -13,19 +20,17 @@ env:
   AWS_ENCRYPTION_SDK_PYTHON_INTEGRATION_TEST_AWS_KMS_MRK_KEY_ID_2: |
     arn:aws:kms:us-east-1:658956600833:key/mrk-80bd8ecdcd4342aebd84b7dc9da498a7
 
+permissions:
+  contents: read
+
 jobs:
   tests:
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.platform.runner }}
     strategy:
       fail-fast: true
       matrix:
-        os:
-          - ubuntu-latest
-          - windows-latest
-          - macos-13
+        platform: ${{ fromJSON(inputs.platforms) }}
         python:
-          - 3.8
-          - 3.9
           - "3.10"
           - "3.11"
           - "3.12"
@@ -47,18 +52,35 @@ jobs:
           - ""
           - -mpl
         exclude:
+          # Python <3.11 incompatible with macOS ARM64 runners
+          # https://github.com/actions/setup-python/issues/948
+          - python: 3.10
+            platform:
+              os: macos-latest
+
           # x86 builds are only meaningful for Windows
-          - os: ubuntu-latest
+          - platform:
+              os: ubuntu-latest
             architecture: x86
-          - os: macos-13
+          - platform:
+              os: macos-latest
             architecture: x86
+
+          # `cryptography` no longer publishes 32-bit Windows wheels for
+          # any CPython version, so pip falls back to building from sdist.
+          # That build is Rust/maturin-based and fails on the hosted
+          # windows-latest runner because only the x86_64 Rust target is
+          # installed while the interpreter reports platform `win32`
+          # (i686), so maturin refuses to use it. Drop x86 on Windows
+          # entirely; the only path back would be host-side toolchain
+          # provisioning (i686 Rust target + 32-bit OpenSSL) per cell,
+          # which isn't worth it for a configuration upstream no longer
+          # supports.
+          - platform:
+              os: windows-latest
+            architecture: x86
+
           # MPL is not supported on <3.11
-          - python: 3.7
-            optional_mpl_dependency: -mpl
-          - python: 3.8
-            optional_mpl_dependency: -mpl
-          - python: 3.9
-            optional_mpl_dependency: -mpl
           - python: 3.10
             optional_mpl_dependency: -mpl
           # mpllocal requires the MPL to be installed
@@ -71,6 +93,7 @@ jobs:
           git config --global core.longpaths true
 
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v4
         with:
           python-version: ${{ matrix.python }}
@@ -83,7 +106,8 @@ jobs:
           TOXENV: ${{ matrix.category }}${{ matrix.optional_mpl_dependency }}
         run: tox -- -vv
   upstream-py311:
-    runs-on: ubuntu-latest
+    if: contains(fromJSON(inputs.platforms).*.os, 'ubuntu-latest')
+    runs-on: codebuild-CryptoToolsCI-linux-aws-encryption-sdk-python-${{ github.run_id }}-${{ github.run_attempt }}
     strategy:
       fail-fast: true
       matrix:
