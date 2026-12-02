@@ -10,7 +10,7 @@ jobs:
   tests:
     runs-on: &codebuild-linux codebuild-CryptoToolsCI-linux-aws-encryption-sdk-python-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v4
         with:
           # The oracle will run on a Python 3.9 Lamba
@@ -37,7 +37,7 @@ jobs:
           - flake8-tests
           - pylint-tests
     steps:
-        - uses: actions/checkout@v4
+        - uses: actions/checkout@v7
         - uses: actions/setup-python@v4
           with:
             python-version: 3.9
