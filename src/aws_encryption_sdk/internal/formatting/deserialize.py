@@ -29,7 +29,7 @@ from aws_encryption_sdk.identifiers import (
     SerializationVersion,
 )
 from aws_encryption_sdk.internal.crypto.encryption import decrypt
-from aws_encryption_sdk.internal.defaults import MAX_FRAME_SIZE
+from aws_encryption_sdk.internal.defaults import MAX_FRAME_SIZE, MAX_NON_FRAMED_SIZE
 from aws_encryption_sdk.internal.formatting.encryption_context import deserialize_encryption_context
 from aws_encryption_sdk.internal.str_ops import to_str
 from aws_encryption_sdk.internal.structures import (
@@ -438,6 +438,12 @@ def deserialize_non_framed_values(stream, header, verifier=None):
     """
     _LOGGER.debug("Starting non-framed body iv/tag deserialization")
     (data_iv, data_length) = unpack_values(">{}sQ".format(header.algorithm.iv_len), stream, verifier)
+    if data_length > MAX_NON_FRAMED_SIZE:
+        raise SerializationError(
+            "Non-framed message content length larger than allowed maximum: {found} > {max}".format(
+                found=data_length, max=MAX_NON_FRAMED_SIZE
+            )
+        )
     return data_iv, data_length
 
 

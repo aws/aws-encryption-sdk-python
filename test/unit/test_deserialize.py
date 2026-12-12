@@ -38,6 +38,39 @@ def test_deserialize_non_framed_values():
     assert parsed_length == length
 
 
+def test_deserialize_non_framed_values_max_length():
+    iv = b"\x00\x01\x02\x03\x04\x05\x06\x07\x08\x09\x10\x11"
+    length = aws_encryption_sdk.internal.defaults.MAX_NON_FRAMED_SIZE
+    packed = struct.pack(">12sQ", iv, length)
+    mock_header = MagicMock(algorithm=MagicMock(iv_len=12))
+
+    parsed_iv, parsed_length = aws_encryption_sdk.internal.formatting.deserialize.deserialize_non_framed_values(
+        stream=io.BytesIO(packed), header=mock_header
+    )
+
+    assert parsed_iv == iv
+    assert parsed_length == length
+
+
+@pytest.mark.parametrize(
+    "length",
+    (
+        aws_encryption_sdk.internal.defaults.MAX_NON_FRAMED_SIZE + 1,
+        2**63,
+        2**64 - 1,
+    ),
+)
+def test_deserialize_non_framed_values_length_too_large(length):
+    packed = struct.pack(">12sQ", b"\x00" * 12, length)
+    mock_header = MagicMock(algorithm=MagicMock(iv_len=12))
+
+    with pytest.raises(SerializationError) as excinfo:
+        aws_encryption_sdk.internal.formatting.deserialize.deserialize_non_framed_values(
+            stream=io.BytesIO(packed), header=mock_header
+        )
+    excinfo.match("Non-framed message content length larger than allowed maximum: *")
+
+
 def test_deserialize_tag():
     tag = b"\x00\x01\x02\x03\x04\x05\x06\x07\x08\x09\x10\x11\x12\x13\x14\x15"
     packed = struct.pack(">16s", tag)
