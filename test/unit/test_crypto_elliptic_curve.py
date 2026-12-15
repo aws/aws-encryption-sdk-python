@@ -294,6 +294,14 @@ def test_ecc_decode_compressed_point_infinity():
     excinfo.match(r"Points at infinity are not allowed")
 
 
+@pytest.mark.parametrize("prefix", (b"\x04", b"\x05"))
+def test_ecc_decode_compressed_point_not_compressed(prefix):
+    with pytest.raises(NotSupportedError) as excinfo:
+        _ecc_decode_compressed_point(curve=ec.SECP384R1(), compressed_point=prefix + b"\x01" * 96)
+
+    excinfo.match(r"Only compressed elliptic curve points are supported")
+
+
 def test_ecc_decode_compressed_point_prime():
     x, y = _ecc_decode_compressed_point(curve=ec.SECP384R1(), compressed_point=VALUES["ecc_compressed_point"])
     numbers = VALUES["ecc_private_key_prime"].public_key().public_numbers()
