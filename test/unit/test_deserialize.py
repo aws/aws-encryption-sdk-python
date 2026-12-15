@@ -206,16 +206,6 @@ class TestDeserialize(object):
             aws_encryption_sdk.internal.formatting.deserialize.deserialize_header(stream)
         excinfo.match("Specified IV length *")
 
-    def test_deserialize_header_framed_bad_frame_length(self):
-        """Validate that the deserialize_header function behaves
-        as expected for bad frame length values (greater than
-        the default maximum).
-        """
-        with pytest.raises(SerializationError) as excinfo:
-            stream = io.BytesIO(VALUES["serialized_header_bad_frame_len"])
-            aws_encryption_sdk.internal.formatting.deserialize.deserialize_header(stream)
-        excinfo.match("Specified frame length larger than allowed maximum: *")
-
     def test_deserialize_header_non_framed_bad_frame_length(self):
         """Validate that the deserialize_header function behaves
         as expected for bad frame length values for non-framed

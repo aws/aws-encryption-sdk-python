@@ -527,14 +527,6 @@ VALUES["serialized_header_bad_iv_len"] = bytearray(VALUES["serialized_header"])
 struct.pack_into(">B", VALUES["serialized_header_bad_iv_len"], header_value_position, 0)
 VALUES["serialized_header_bad_iv_len"] = array_byte(VALUES["serialized_header_bad_iv_len"])
 header_value_position += 1
-VALUES["serialized_header_bad_frame_len"] = bytearray(VALUES["serialized_header"])
-struct.pack_into(
-    ">I",
-    VALUES["serialized_header_bad_frame_len"],
-    header_value_position,
-    aws_encryption_sdk.internal.defaults.MAX_FRAME_SIZE + 1,
-)
-VALUES["serialized_header_bad_frame_len"] = array_byte(VALUES["serialized_header_bad_frame_len"])
 VALUES["encryption_context_too_large"] = {
     str(i): str(i) for i in range(aws_encryption_sdk.internal.defaults.MAX_BYTE_ARRAY_SIZE)
 }

@@ -29,7 +29,6 @@ from aws_encryption_sdk.identifiers import (
     SerializationVersion,
 )
 from aws_encryption_sdk.internal.crypto.encryption import decrypt
-from aws_encryption_sdk.internal.defaults import MAX_FRAME_SIZE
 from aws_encryption_sdk.internal.formatting.encryption_context import deserialize_encryption_context
 from aws_encryption_sdk.internal.str_ops import to_str
 from aws_encryption_sdk.internal.structures import (
@@ -236,16 +235,8 @@ def _verified_frame_length(frame_length, content_type):
     :param ContentType content_type: Message content type to verify against
     :return: frame length
     :rtype: int
-    :raises SerializationError: if frame length is too large
     :raises SerializationError: if frame length is not zero for unframed content type
     """
-    if content_type == ContentType.FRAMED_DATA and frame_length > MAX_FRAME_SIZE:
-        raise SerializationError(
-            "Specified frame length larger than allowed maximum: {found} > {max}".format(
-                found=frame_length, max=MAX_FRAME_SIZE
-            )
-        )
-
     if content_type == ContentType.NO_FRAMING and frame_length != 0:
         raise SerializationError("Non-zero frame length found for non-framed message")
 

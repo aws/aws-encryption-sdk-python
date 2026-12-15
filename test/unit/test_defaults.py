@@ -14,7 +14,7 @@ class TestDefaults(object):
         assert aws_encryption_sdk.internal.defaults.MAX_FRAME_COUNT == max_frame_count
 
     def test_max_frame_size(self):
-        max_frame_size = pow(2, 31) - 1
+        max_frame_size = pow(2, 32) - 1
         assert aws_encryption_sdk.internal.defaults.MAX_FRAME_SIZE == max_frame_size
 
     def test_max_non_framed_size(self):

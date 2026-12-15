@@ -32,7 +32,7 @@ MAX_BYTES_PER_KEY = 9223372036854775807  # 2 ** 63 - 1
 #: Maximum number of frames allowed in one message as defined in specification
 MAX_FRAME_COUNT = 4294967295  # 2 ** 32 - 1
 #: Maximum bytes allowed in a single frame as defined in specification
-MAX_FRAME_SIZE = 2147483647  # 2 ** 31 - 1
+MAX_FRAME_SIZE = 4294967295  # 2 ** 32 - 1
 #: Maximum bytes allowed in a non-framed message ciphertext as defined in specification
 MAX_GCM_CONTENT_SIZE = MAX_NON_FRAMED_SIZE = 68719476704  # 2 ** 36 - 32
 
