@@ -13,7 +13,7 @@ jobs:
     environment: repo-sync
     runs-on: codebuild-CryptoToolsCI-linux-aws-encryption-sdk-python-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - uses: repo-sync/github-sync@v2
       name: Sync repo to branch
       with:
