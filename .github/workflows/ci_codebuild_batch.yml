@@ -1046,7 +1046,7 @@ jobs:
           grep -c '^SF:' coverage/esdk.lcov
       - name: Upload the line coverage report
         if: ${{ !cancelled() && steps.codebuild.outputs.aws-build-id }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: local-coverage-esdk
           path: coverage/*.lcov
@@ -1093,7 +1093,7 @@ jobs:
           grep -c '^SF:' coverage/esdk-mpl.lcov
       - name: Upload the line coverage report
         if: ${{ !cancelled() && steps.codebuild.outputs.aws-build-id }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: local-coverage-esdk-mpl
           path: coverage/*.lcov
