@@ -128,6 +128,7 @@ class TestStreamDecryptor(object):
         self.mock_deserialize_footer_patcher.stop()
         self.mock_deserialize_frame_patcher.stop()
         self.mock_decrypt_patcher.stop()
+        self.mock_compare_digest_patcher.stop()
 
     def test_init(self):
         ct_stream = io.BytesIO(VALUES["data_128"])
