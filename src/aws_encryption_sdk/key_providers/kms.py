@@ -281,7 +281,7 @@ class KMSMasterKey(MasterKey):
         edk_arn = arn_from_str(edk_key_id)
         if not edk_arn.resource_type == "key":
             error_message = "AWS KMS Provider EDK contains unexpected key_id: {key_id}".format(key_id=edk_key_id)
-            _LOGGER.exception(error_message)
+            _LOGGER.error(error_message)
             raise DecryptKeyError(error_message)
 
         self._validate_allowed_to_decrypt(edk_key_id)
@@ -300,7 +300,7 @@ class KMSMasterKey(MasterKey):
                 error_message = "AWS KMS returned unexpected key_id {returned} (expected {key_id})".format(
                     returned=returned_key_id, key_id=self._key_id
                 )
-                _LOGGER.exception(error_message)
+                _LOGGER.error(error_message)
                 raise DecryptKeyError(error_message)
 
             # //= compliance/framework/aws-kms/aws-kms-mrk-aware-master-key.txt#2.9
