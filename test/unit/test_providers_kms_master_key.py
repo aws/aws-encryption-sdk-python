@@ -465,7 +465,7 @@ class TestKMSMasterKey(object):
         "config_class, key_class",
         [(KMSMasterKeyConfig, KMSMasterKey), (MRKAwareKMSMasterKeyConfig, MRKAwareKMSMasterKey)],
     )
-    def test_decrypt_data_key_alias_arn_edk(self, config_class, key_class):
+    def test_decrypt_data_key_alias_arn_edk(self, config_class, key_class, caplog):
         key_id = "arn:aws:kms:us-east-1:248168362296:alias/myAlias"
         config = config_class(key_id=VALUES["arn"], client=self.mock_client)
         test = key_class(config=config)
@@ -474,6 +474,14 @@ class TestKMSMasterKey(object):
         with pytest.raises(DecryptKeyError) as excinfo:
             test._decrypt_data_key(encrypted_data_key=self.mock_encrypted_data_key, algorithm=self.mock_algorithm)
         excinfo.match("AWS KMS Provider EDK contains unexpected key_id: {key_id}".format(key_id=key_id))
+        self._assert_validation_error_logged(caplog, excinfo.value)
+
+    @staticmethod
+    def _assert_validation_error_logged(caplog, error):
+        records = [record for record in caplog.records if record.getMessage() == str(error)]
+        assert len(records) == 1
+        assert records[0].levelname == "ERROR"
+        assert records[0].exc_info is None
 
     @pytest.mark.parametrize(
         "config_class, key_class",
@@ -612,7 +620,7 @@ class TestKMSMasterKey(object):
         [(KMSMasterKeyConfig, KMSMasterKey), (MRKAwareKMSMasterKeyConfig, MRKAwareKMSMasterKey)],
     )
     @pytest.mark.parametrize("key_id", [VALUES["mrk_arn_region1"], VALUES["arn"]])
-    def test_decrypt_data_key_unsuccessful_mismatched_key_id(self, config_class, key_class, key_id):
+    def test_decrypt_data_key_unsuccessful_mismatched_key_id(self, config_class, key_class, key_id, caplog):
         """For all keys, if KMS returns a completely different key id we should fail to decrypt."""
         # //= compliance/framework/aws-kms/aws-kms-mrk-aware-master-key.txt#2.9
         # //= type=test
@@ -629,6 +637,7 @@ class TestKMSMasterKey(object):
         with pytest.raises(DecryptKeyError) as excinfo:
             test._decrypt_data_key(encrypted_data_key=self.mock_encrypted_data_key, algorithm=self.mock_algorithm)
         excinfo.match("AWS KMS returned unexpected key_id")
+        self._assert_validation_error_logged(caplog, excinfo.value)
 
     @pytest.mark.parametrize(
         "config_class, key_class",
