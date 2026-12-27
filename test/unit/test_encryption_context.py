@@ -196,3 +196,18 @@ class TestEncryptionContext(object):
             serialized_encryption_context=b""
         )
         assert not test
+
+    def test_deserialize_encryption_context_zero_field_count(self):
+        """Validate that deserialize_encryption_context rejects a malformed
+        serialized context encoding zero fields (issue #57).
+
+        An empty encryption context is canonically serialized as b"".
+        A two-byte b"\\x00\\x00" (encryption-context length 2 followed by a
+        field count of 0, as in the malformed ciphertext in issue #57)
+        must raise rather than be interpreted as an empty context.
+        """
+        with pytest.raises(SerializationError) as excinfo:
+            aws_encryption_sdk.internal.formatting.encryption_context.deserialize_encryption_context(
+                serialized_encryption_context=b"\x00\x00"
+            )
+        excinfo.match("Bad format of serialized context.")

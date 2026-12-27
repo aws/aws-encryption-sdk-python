@@ -149,6 +149,10 @@ def deserialize_encryption_context(serialized_encryption_context):
     encryption_context = {}
 
     dict_size, deserialized_size = read_short(source=serialized_encryption_context, offset=deserialized_size)
+    if dict_size == 0:
+        # An empty encryption context is serialized as b"" (handled above).
+        # A non-empty input encoding zero fields (e.g. b"\x00\x00") is malformed.
+        raise SerializationError("Bad format of serialized context.")
     _LOGGER.debug("Found %d keys", dict_size)
     for _ in range(dict_size):
         key_size, deserialized_size = read_short(source=serialized_encryption_context, offset=deserialized_size)
