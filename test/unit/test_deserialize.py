@@ -50,6 +50,26 @@ def test_deserialize_tag():
     assert parsed_tag == tag
 
 
+def test_deserialize_header_malformed_encryption_context():
+    """Validate that deserialize_header rejects the malformed ciphertext from issue #57
+    whose encryption context length is 2 with zero fields (b"\x00\x00").
+    """
+    malformed_ciphertext = base64.b64decode(
+        b"AYAAFJwN8IgQ9+0sxyy7+90cCCgAAgAAAAEAE1dFQi1DUllQVE8tUlNBLU9BRVAAKDhD"
+        b"RUQyRkQyMEZDODhBOUMwNkVGREIwNzM3MDdFQjFFRjE2NTU3ODABAFbIi+gmSrvejfOC"
+        b"jbE08rTYHym2uLWsiizQHnTy3z8/VeR+7MKvNv7ZfPf5LX7i9amYwxCMISvY+BCcndLa"
+        b"kH/RlDUdgz5/Q0KAxrE5LX7DHxO/wMviJCi+qXWMb+5u0mhwepRihO/dk+3kGqyaLhnGu"
+        b"A6xqYmThUlCZR5BwfyEddSango7umEWw1YQ8vokjqUzCKRyk3VpXwQTXQLLrBz7ZmZ7A"
+        b"nzn0SoaLYk8D0rPWhKHvUXQDJYDYdQ7vpedxpsE5vliLI98CAcIWllkst964DIBwKgAX"
+        b"6Ic8Nj+8T7VurdK2SFuTH4LIvkebmEGCxngdRpfopEU/Rd0LYXZik4CAAAAAAwAAAAGA"
+        b"AAAAAAAAAAAAAAAK9vNRvymDkoxO6dy67pDuf////8AAAABAAAAAAAAAAAAAAABAAAAB"
+        b"TAqmilQragTFTYdPz23w1NMR+c8Uw=="
+    )
+    with pytest.raises(SerializationError) as excinfo:
+        aws_encryption_sdk.internal.formatting.deserialize.deserialize_header(io.BytesIO(malformed_ciphertext))
+    excinfo.match("Bad format of serialized context.")
+
+
 class TestDeserialize(object):
     @pytest.fixture(autouse=True)
     def apply_fixtures(self):
