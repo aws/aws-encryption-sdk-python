@@ -1,6 +1,12 @@
 # Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
 # SPDX-License-Identifier: Apache-2.0
-"""Contains exception classes for AWS Encryption SDK."""
+"""Contains exception classes for AWS Encryption SDK.
+
+Not all errors raised by the SDK are subclasses of :class:`AWSEncryptionSDKClientError`.
+For example, authentication failures during decryption may propagate
+``cryptography.exceptions.InvalidTag`` or ``cryptography.exceptions.InvalidSignature``
+from the underlying cryptography library.
+"""
 
 
 class AWSEncryptionSDKClientError(Exception):

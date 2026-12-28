@@ -209,6 +209,8 @@ class EncryptionSDKClient(object):
             aws-cryptographic-material-providers library.
         :param int max_body_length: Maximum frame size (or content length for non-framed messages)
             in bytes to read from ciphertext message.
+        :raises cryptography.exceptions.InvalidTag: if ciphertext authentication fails
+        :raises cryptography.exceptions.InvalidSignature: if message signature verification fails
         :returns: Tuple containing the decrypted plaintext and the message header object
         :rtype: tuple of bytes and :class:`aws_encryption_sdk.structures.MessageHeader`
         """
@@ -230,6 +232,12 @@ class EncryptionSDKClient(object):
             In the case of non-framed messages, the entire message is read into memory and
             authenticated before returning any plaintext.  The authenticated plaintext is held in
             memory until it is requested.
+
+        .. warning::
+            Decryption may raise exceptions from the underlying cryptography library when reading the stream,
+            including ``cryptography.exceptions.InvalidTag`` and ``cryptography.exceptions.InvalidSignature``.
+            Treat these as decryption failures. For signed framed messages, verification of the message
+            signature occurs at the end of the stream, after earlier frames may already have been returned.
 
         .. note::
             Consequently, keep the above decrypting consideration in mind when encrypting messages
