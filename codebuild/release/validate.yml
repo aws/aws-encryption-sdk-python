@@ -17,8 +17,13 @@ phases:
       - |
         while [ $NUM_RETRIES -gt 0 ]
         do
-          # basic usability smoke test
-          pip install --force-reinstall "aws-encryption-sdk==$VERSION" && python -c "import aws_encryption_sdk; from aws_encryption_sdk import StrictAwsKmsMasterKeyProvider"
+          # Basic usability smoke test.
+          # Install only the new release from SDK_INDEX_URL, with no dependencies and no source build,
+          # so that no other package can come from that index. Then resolve the dependencies from
+          # PyPI alone; pip keeps the release installed above because it already satisfies the pin.
+          pip install --force-reinstall --no-deps --only-binary=:all: --index-url "$SDK_INDEX_URL" "aws-encryption-sdk==$VERSION" \
+            && pip install --index-url https://pypi.org/simple/ "aws-encryption-sdk==$VERSION" \
+            && python -c "import aws_encryption_sdk; from aws_encryption_sdk import StrictAwsKmsMasterKeyProvider"
           if [ $? -eq 0 ]; then
             break
           fi
